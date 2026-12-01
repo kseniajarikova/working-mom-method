@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Контент курса по сферам — для кураторов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f9f2;
+      --sidebar: #3d4a38;
+      --sidebar-text: #e8e8e0;
+      --sidebar-hover: #4a5a44;
+      --accent: #a9d39e;
+      --accent-beige: #c2b3a1;
+      --accent-yellow: #f5df4d;
+      --text: #2d2a26;
+      --card: #fff;
+      --border: #c2b3a1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      padding: 1.5rem 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar h2 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0 1rem 0.5rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(169, 211, 158, 0.4);
+    }
+    .nav-item {
+      display: block;
+      padding: 0.5rem 1rem;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: background 0.15s;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active {
+      background: rgba(169, 211, 158, 0.25);
+      color: var(--accent-yellow);
+      border-left: 3px solid var(--accent-yellow);
+      padding-left: calc(1rem - 3px);
+    }
+
+    .main {
+      flex: 1;
+      padding: 2rem 2.5rem 4rem;
+      max-width: 700px;
+    }
+    .content-block { display: none; }
+    .content-block.active { display: block; animation: fade 0.2s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    .content-block h1 {
+      font-size: 1.5rem;
+      margin: 0 0 0.25rem;
+      color: var(--text);
+    }
+    .content-block .meta {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Панель фильтров внутри сферы */
+    .sphere-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding: 0.75rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .sphere-toolbar label { font-size: 0.85rem; color: #555; }
+    .week-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    .week-filters input { display: none; }
+    .week-filters span {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .week-filters span:hover { border-color: var(--accent); }
+    .week-filters input:checked + span {
+      background: var(--accent-yellow);
+      color: var(--text);
+      border-color: var(--accent-beige);
+    }
+    .day-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    .day-filters input { display: none; }
+    .day-filters span {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .day-filters span:hover { border-color: var(--accent); }
+    .day-filters input:checked + span {
+      background: var(--accent);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .sphere-search-wrap {
+      flex: 1;
+      min-width: 180px;
+    }
+    .sphere-search-wrap input {
+      width: 100%;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    .sphere-search-wrap input::placeholder { color: #999; }
+    .sphere-search-wrap input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .entry-list-empty {
+      font-size: 0.9rem;
+      color: #666;
+      padding: 1rem;
+      font-style: italic;
+    }
+
+    .sphere-intro {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 1rem;
+    }
+    .entry-list { list-style: none; padding: 0; margin: 0; }
+    .entry-list li {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .entry-weekday {
+      font-weight: 600;
+      color: #2d4a28;
+      margin-bottom: 0.25rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .entry-list li:hover { border-color: var(--accent); }
+    .entry-list li.hidden { display: none; }
+    .entry-summary { color: var(--text); }
+    .entry-detail { font-size: 0.8rem; color: #666; margin-top: 0.25rem; }
+
+    /* Чек-лист «Что обсудить с куратором» */
+    .entry-discuss {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .entry-discuss-label {
+      display: block;
+      font-weight: 600;
+      color: var(--sidebar);
+      margin-bottom: 0.35rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .entry-discuss-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      color: #444;
+      line-height: 1.5;
+    }
+    .entry-discuss-list li {
+      margin-bottom: 0.2rem;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .entry-discuss-list li:last-child { margin-bottom: 0; }
+
+    /* План тренировок по дням (из таблицы) */
+    .entry-train-plan {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      background: rgba(61, 74, 56, 0.06);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #333;
+    }
+    .entry-train-plan-label {
+      font-weight: 600;
+      color: var(--sidebar);
+      margin-bottom: 0.4rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .entry-train-plan table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .entry-train-plan th,
+    .entry-train-plan td {
+      text-align: left;
+      padding: 0.25rem 0.4rem;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+    .entry-train-plan th { font-weight: 600; color: var(--sidebar); }
+    .entry-train-plan .slot-utro { color: #2d5a27; }
+    .entry-train-plan .slot-vecher { color: #5a4727; }
+
+    .sidebar-brand {
+      padding: 0 1rem 1rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(169, 211, 158, 0.35);
+      text-align: center;
+    }
+    .sidebar-brand .course-logo {
+      display: block;
+      max-width: 148px;
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+  
+    .week-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin: 0.15rem 0; }
+    .week-group-title { flex: 0 0 100%; color: #555; font-size: 0.75rem; font-weight: 700; margin-top: 0.15rem; }
+    .week-filters .week-group-title { border: 0; background: transparent; padding: 0; cursor: default; }
+    .week-filters .week-group-title:hover { border-color: transparent; }
+    .week-group.level-two { border-top: 1px solid var(--border); padding-top: 0.35rem; margin-top: 0.35rem; }
+    .level-boundary { border: 1px solid var(--accent-beige); border-left: 4px solid var(--accent-yellow); background: #fff9df; border-radius: 8px; padding: 0.9rem 1rem; margin: 0.75rem 0; }
+    .level-boundary .entry-weekday { font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="sidebar-brand">
+        <img src="mom-mom-logo.png" alt="Курс MOM" class="course-logo">
+      </div>
+      <h2>Сферы курса</h2>
+      <a href="#" class="nav-item active" data-block="sphere-support">Поддержка куратора</a>
+      <a href="#" class="nav-item" data-block="sphere-food">Питание</a>
+      <a href="#" class="nav-item" data-block="sphere-train">Тренировки</a>
+      <a href="#" class="nav-item" data-block="sphere-psycho">Психология</a>
+      <a href="#" class="nav-item" data-block="sphere-skin">Кожа и уход</a>
+      <a href="#" class="nav-item" data-block="sphere-gv">ГВ</a>
+      <a href="#" class="nav-item" data-block="sphere-kids-food">Детское питание</a>
+      <a href="#" class="nav-item" data-block="sphere-habits">Привычки и организация</a>
+    </nav>
+
+    <main class="main">
+      <!-- Поддержка куратора -->
+      <section id="sphere-support" class="content-block active">
+        <h1>Поддержка куратора</h1>
+        <div class="meta">Куратор, дневники, итоги недели, отзывы</div>
+        <p class="sphere-intro">Когда и что по работе с куратором: дневник, разбор, итоги, благодарность.</p>
+        <div class="sphere-toolbar">
+          <div>
+            <label>Недели:</label>
+            <div class="week-filters" data-weeks="0,1,2,3,4,5,6,7,8,9,10,11"><div class="week-group"><span class="week-group-title">Первый уровень</span><label><input type="checkbox" value="0"><span>Вводная</span></label><label><input type="checkbox" value="1"><span>1</span></label><label><input type="checkbox" value="2"><span>2</span></label><label><input type="checkbox" value="3"><span>3</span></label><label><input type="checkbox" value="4"><span>4</span></label><label><input type="checkbox" value="5"><span>5</span></label></div><div class="week-group level-two"><span class="week-group-title">Второй уровень</span><label><input type="checkbox" value="11"><span>Вводная</span></label><label><input type="checkbox" value="6"><span>1</span></label><label><input type="checkbox" value="7"><span>2</span></label><label><input type="checkbox" value="8"><span>3</span></label><label><input type="checkbox" value="9"><span>4</span></label><label><input type="checkbox" value="10"><span>5</span></label></div></div></div>
+          <div>
+            <label>Дни:</label>
+            <div class="day-filters">
+              <label><input type="checkbox" value="понедельник"> <span>Пн</span></label>
+              <label><input type="checkbox" value="вторник"> <span>Вт</span></label>
+              <label><input type="checkbox" value="среда"> <span>Ср</span></label>
+              <label><input type="checkbox" value="четверг"> <span>Чт</span></label>
+              <label><input type="checkbox" value="пятница"> <span>Пт</span></label>
+              <label><input type="checkbox" value="суббота"> <span>Сб</span></label>
+              <label><input type="checkbox" value="воскресенье"> <span>Вс</span></label>
+              <label><input type="checkbox" value="фокус"> <span>Фокус</span></label>
+            </div>
+          </div>
+          <div class="sphere-search-wrap">
+            <input type="text" class="sphere-search" placeholder="Поиск по ключевым словам...">
+          </div>
+        </div>
+        <ul class="entry-list">
+          <li data-week="0" data-day="вводная" data-search="анкета график куратор дневник анализ понедельник четверг">
+            <div class="entry-weekday">Вводная · Уровень 1</div>
+            <div class="entry-summary">Анкета о самочувствии. График работы куратора. Дневник наблюдений — присылать каждый вечер/утро. Анализ по понедельникам и четвергам.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Заполнила ли анкету о самочувствии, всё ли понятно с графиком работы куратора</li>
+                <li>Понимает ли формат дневника (когда присылать, что писать)</li>
+                <li>Знает ли, что разбор по понедельникам и четвергам</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="понедельник" data-search="оценка ресурс цели куратор адаптация программа">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Понедельник</div>
+            <div class="entry-summary">Оценка ресурса (1–4), цели — поделиться с куратором. Адаптация программы.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Оценила ли ресурс (1–4), готова ли поделиться</li>
+                <li>Сформулированы ли цели на курс, не больше трёх</li>
+                <li>Что хочет адаптировать в программе под свой ритм</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="вторник" data-search="дневник питание разнообразие сбалансированность объём">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Вторник</div>
+            <div class="entry-summary">На что куратор смотрит в дневнике: питание, разнообразие, сбалансированность, объём. Писать, что было легко/сложно.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Ведёт ли дневник, есть ли вопросы по формату</li>
+                <li>Что было легко/сложно в первые дни</li>
+                <li>Нужны ли подсказки по разнообразию и объёму</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="четверг" data-search="прогресс дневники">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Четверг</div>
+            <div class="entry-summary">Прогресс по заданиям недели. Прислать дневники за последние дни.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Прислала ли дневники за последние дни</li>
+                <li>Какой прогресс по заданиям недели, что мешает</li>
+                <li>Нужна ли помощь с приоритизацией</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="пятница" data-search="итоги отзыв гордишься открытие нетмонет благодарность">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Пятница</div>
+            <div class="entry-summary">Итоги недели с куратором: чем гордишься, пропущенное, открытие, зона роста. Комплексный взгляд на дневник за неделю. Отзыв о неделе, оценка куратора. «Нетмонет» — поблагодарить куратора.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Чем гордится за неделю, что было пропущено и почему</li>
+                <li>Главное открытие или инсайт</li>
+                <li>Зона роста на следующую неделю</li>
+                <li>Отзыв о неделе, напомнить про «Нетмонет»</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="понедельник" data-search="индекс сытости дневник эмоциональный голод куратор">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Понедельник</div>
+            <div class="entry-summary">Куратор — прогресс за прошлую неделю. Индекс сытости в дневниках. Поддержка по теме эмоционального голода.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Прогресс за прошлую неделю</li>
+                <li>Пробует ли отмечать индекс сытости в дневнике</li>
+                <li>Актуальна ли тема эмоционального голода, есть ли вопросы</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="четверг пятница" data-search="четверг пятница итоги открытие чек-лист нетмонет отзыв">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Чт, Пт</div>
+            <div class="entry-summary">Чт: прогресс по заданиям. Пт: итоги недели, главное открытие, чек-лист — скриншот куратору. Нетмонет, отзыв о второй неделе.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Чт: прогресс по заданиям второй недели</li>
+                <li>Пт: итоги, главное открытие</li>
+                <li>Прислала ли чек-лист (скриншот), отзыв, Нетмонет</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="понедельник среда пятница" data-search="цельные продукты усталость куратор открытие">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Пн, Ср, Пт</div>
+            <div class="entry-summary">Пн: прогресс, задание по цельным продуктам, эмоциональный отклик — обсудить с куратором. Ср: тема усталости. Пт: главное открытие, чек-лист, отзыв о третьей неделе.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пн: задание по цельным продуктам, эмоциональный отклик на тему</li>
+                <li>Ср: как тема усталости откликнулась, нужна ли поддержка</li>
+                <li>Пт: открытие, чек-лист, отзыв о третьей неделе</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="понедельник среда четверг пятница" data-search="разнообразие привычки микрошаг итоги чек-лист отзыв">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Пн, Ср, Чт, Пт</div>
+            <div class="entry-summary">Пн: прогресс, задание «радуга». Ср: привычки — микрошаги, поддержка куратора. Чт, Пт: дневники, итоги недели, чек-лист, отзыв о четвёртой неделе.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пн: задание «радуга» (пять цветов), как получается</li>
+                <li>Ср: микрошаги по привычкам, что пробует</li>
+                <li>Чт, Пт: дневники, итоги, чек-лист, отзыв о четвёртой неделе</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="понедельник четверг пятница" data-search="дневник куратор итоги неделя 5 чек-лист отзыв">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Пн, Чт, Пт</div>
+            <div class="entry-summary">Пн: прогресс по заданиям и семейному столу. Чт: дневники за последние дни. Пт: итоги недели, чек-лист, отзыв и благодарность куратору.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как идет тема семейного питания и что вызывает трудности</li>
+                <li>Прислала ли дневники и скриншот чек-листа, оставила ли отзыв</li>
+              </ul>
+            </div>
+          </li>
+          <li class="level-boundary" data-week="5" data-search="окончание завершение первого уровня граница уровней"><div class="entry-weekday">Завершение уровня 1</div><div class="entry-summary">Пятая неделя — последняя неделя первого уровня. Далее начинается вводная неделя второго уровня.</div></li><li data-week="11" data-day="вводная" data-search="анкета график куратор дневник анализ понедельник четверг вводная уровень 2 второй уровень">
+            <div class="entry-weekday">Вводная · Уровень 2</div>
+            <div class="entry-summary">Вводная неделя второго уровня: Анкета о самочувствии. График работы куратора. Дневник наблюдений — присылать каждый вечер/утро. Анализ по понедельникам и четвергам.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Заполнила ли анкету о самочувствии, всё ли понятно с графиком работы куратора</li>
+                <li>Понимает ли формат дневника (когда присылать, что писать)</li>
+                <li>Знает ли, что разбор по понедельникам и четвергам</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="6" data-day="понедельник среда четверг пятница" data-search="чек-лист микробиота приоритеты сон ребенка итоги">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Пн, Ср, Чт, Пт</div>
+            <div class="entry-summary">Пн: обсуждение эксперимента 5-4-3-2-1-0 и чек-листа для микробиоты. Ср: задание по приоритетам. Чт: дневники. Пт: итоги недели и чек-лист.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как переносится эксперимент и есть ли реакции ЖКТ</li>
+                <li>Что изменилось после расстановки приоритетов и как со сном ребенка</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="7" data-day="понедельник среда четверг пятница" data-search="белок сытость границы цветовые зоны итоги">
+            <div class="entry-weekday">Уровень 2 · Неделя 2 · Пн, Ср, Чт, Пт</div>
+            <div class="entry-summary">Пн: наблюдения по белковому эксперименту и индексу сытости. Ср: личные границы. Чт: дневники. Пт: итоги недели и чек-лист.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>В каком приеме пищи белковый акцент работает лучше</li>
+                <li>Какие границы хочется обозначить и что откликнулось в теме эмоций ребенка</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="8" data-day="понедельник среда четверг пятница" data-search="углеводы энергия интенсивность рутина безопасный сон итоги">
+            <div class="entry-weekday">Уровень 2 · Неделя 3 · Пн, Ср, Чт, Пт</div>
+            <div class="entry-summary">Пн: старт углеводного эксперимента и дневники. Ср: поддержка при монотонности. Чт: дневники. Пт: итоги недели, чек-лист и обратная связь.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как изменились энергия и голод при новом балансе тарелки</li>
+                <li>Комфортна ли новая интенсивность тренировок и какие шаги по рутине сработали</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="9" data-day="понедельник четверг пятница" data-search="овощи сначала насыщение free flow планы итоги">
+            <div class="entry-weekday">Уровень 2 · Неделя 4 · Пн, Чт, Пт</div>
+            <div class="entry-summary">Пн: наблюдения по эксперименту «сначала овощи». Чт: дневники. Пт: итоги недели, планы на финальную неделю и чек-лист.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Получается ли начинать прием пищи с овощей и что с насыщением</li>
+                <li>На чем хочется сфокусироваться перед финалом курса</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="10" data-day="понедельник вторник среда четверг пятница" data-search="итоги free flow замеры финал курс после">
+            <div class="entry-weekday">Уровень 2 · Неделя 5 · Пн–Пт</div>
+            <div class="entry-summary">Неделя подведения итогов: питание, тренировки, забота о себе, выбор следующего курса и план на Free flow. В финале — чек-лист, замеры, фото/видео и обратная связь.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Итоги по питанию и тренировкам, реалистичный план на 3 недели Free flow</li>
+                <li>Результаты замеров, фото/видео и выбор следующей программы</li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Питание -->
+      <section id="sphere-food" class="content-block">
+        <h1>Питание</h1>
+        <div class="meta">Задания по питанию мамы с навигацией «неделя · день»</div>
+        <p class="sphere-intro">Темы по питанию, голоду/насыщению, тарелке, цельным продуктам.</p>
+        <div class="sphere-toolbar">
+          <div>
+            <label>Недели:</label>
+            <div class="week-filters" data-weeks="0,1,2,3,4,5,6,7,8,9,10,11"><div class="week-group"><span class="week-group-title">Первый уровень</span><label><input type="checkbox" value="0"><span>Вводная</span></label><label><input type="checkbox" value="1"><span>1</span></label><label><input type="checkbox" value="2"><span>2</span></label><label><input type="checkbox" value="3"><span>3</span></label><label><input type="checkbox" value="4"><span>4</span></label><label><input type="checkbox" value="5"><span>5</span></label></div><div class="week-group level-two"><span class="week-group-title">Второй уровень</span><label><input type="checkbox" value="11"><span>Вводная</span></label><label><input type="checkbox" value="6"><span>1</span></label><label><input type="checkbox" value="7"><span>2</span></label><label><input type="checkbox" value="8"><span>3</span></label><label><input type="checkbox" value="9"><span>4</span></label><label><input type="checkbox" value="10"><span>5</span></label></div></div></div>
+          <div>
+            <label>Дни:</label>
+            <div class="day-filters">
+              <label><input type="checkbox" value="понедельник"> <span>Пн</span></label>
+              <label><input type="checkbox" value="вторник"> <span>Вт</span></label>
+              <label><input type="checkbox" value="среда"> <span>Ср</span></label>
+              <label><input type="checkbox" value="четверг"> <span>Чт</span></label>
+              <label><input type="checkbox" value="пятница"> <span>Пт</span></label>
+              <label><input type="checkbox" value="суббота"> <span>Сб</span></label>
+              <label><input type="checkbox" value="воскресенье"> <span>Вс</span></label>
+              <label><input type="checkbox" value="фокус"> <span>Фокус</span></label>
+            </div>
+          </div>
+          <div class="sphere-search-wrap">
+            <input type="text" class="sphere-search" placeholder="Поиск по ключевым словам...">
+          </div>
+        </div>
+        <ul class="entry-list">
+          <li data-week="0" data-day="вводная" data-search="вводная питание регулярность тарелка цельные продукты инфографика рецепты список заморозки доставка перекусы гибкость запреты">
+            <div class="entry-weekday">Вводная · Уровень 1</div>
+            <div class="entry-summary">Питание супер-мамы: принцип — регулярность (3–4 приёма в день), структура (сбалансированная тарелка: ½ овощи/фрукты, ¼ белок, ¼ углеводы + жиры), максимум пользы при минимуме затрат. Цельные продукты с высокой питательной плотностью; почему цельные — нутриенты для восстановления, микробиота, устойчивое насыщение. Инфографика рекомендаций, список продуктов, рецепты на 3 дня, подсказка «Чем заменить?», рацион из доставки и заморозки. Гибкость и отсутствие запретов — расширение рациона, сладкое и снеки могут быть частью, но не основой. Перекусы — рабочий инструмент; на 2-й неделе — инструмент по сигналам голода и насыщения.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Понятна ли схема тарелки и регулярность 3–4 приёма</li>
+                <li>Сохранила ли инфографику, список продуктов, рецепты; есть ли доступ к заморозкам/доставке</li>
+                <li>Вопросы по цельным продуктам и гибкости (сладкое, перекусы)</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="понедельник" data-search="питание мам цельные продукты аппетит кишечник питьё алкоголь рыба гв дневник">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Понедельник</div>
+            <div class="entry-summary">Особенности питания мам (цельные продукты, аппетит, кишечник, питьё, алкоголь, рыба, мифы о ГВ). Старт дневника наблюдений.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как меняется аппетит и пищеварение после родов — что замечает</li>
+                <li>Кормит ли грудью; вопросы по мифам о ГВ и питании</li>
+                <li>Начала ли вести дневник наблюдений за питанием</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="понедельник" data-search="голод насыщение индекс сытости 80 20 правило гибкость перекусы пора поесть">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Понедельник</div>
+            <div class="entry-summary">Научиться слышать своё тело: индекс сытости, внимание к голоду. Урок гибкости: правило 80/20, питание без запретов. Инфографика «Пора ли мне поесть?». Рецепты второй недели.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пробует ли отмечать индекс сытости, замечает ли разницу голода (физический/эмоциональный)</li>
+                <li>Как даётся правило 80/20, есть ли напряжение из-за «запретов»</li>
+                <li>Использует ли инфографику «Пора ли мне поесть?», рецепты недели</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="понедельник" data-search="цельные продукты ультра-обработанные UPF замена задание">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Понедельник</div>
+            <div class="entry-summary">Концепция цельных продуктов и ультра-обработанных (UPF). Как не попасться в ловушку: готовить дома, этикетки, альтернативы. Задание: не больше одного UPF в приёме пищи. Рецепты третьей недели.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Понятна ли разница цельные / UPF, смотрит ли этикетки</li>
+                <li>Получается ли задание «не больше одного UPF в приёме»</li>
+                <li>Какие замены и альтернативы пробует</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="понедельник" data-search="функциональное питание микронутриенты радуга разнообразие бинго круп">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Понедельник</div>
+            <div class="entry-summary">Функциональное питание: микронутриенты после родов (инфографика). Добавить разнообразие: «ешь радугу» (пять цветов), бинго круп, растительный белок, «шведский стол». Задание: пять цветов в один день. Рецепты четвёртой недели.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пробует ли задание «пять цветов в один день», как получается</li>
+                <li>Добавляет ли разнообразие (крупы, растительный белок)</li>
+                <li>Вопросы по микронутриентам и инфографике</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="понедельник" data-search="семейный стол питание вместе с ребенком комфорт">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Понедельник</div>
+            <div class="entry-summary">Семейный стол: как организовать питание, чтобы было комфортно и маме, и ребенку. Принцип «одна еда для семьи» с гибкостью и без давления.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие форматы совместных приемов пищи уже получаются</li>
+                <li>Где есть напряжение за столом и что можно упростить</li>
+              </ul>
+            </div>
+          </li>
+          <li class="level-boundary" data-week="5" data-search="окончание завершение первого уровня граница уровней"><div class="entry-weekday">Завершение уровня 1</div><div class="entry-summary">Пятая неделя — последняя неделя первого уровня. Далее начинается вводная неделя второго уровня.</div></li><li data-week="11" data-day="вводная" data-search="вводная питание регулярность тарелка цельные продукты инфографика рецепты список заморозки доставка перекусы гибкость запреты вводная уровень 2 второй уровень">
+            <div class="entry-weekday">Вводная · Уровень 2</div>
+            <div class="entry-summary">Вводная неделя второго уровня: Питание супер-мамы: принцип — регулярность (3–4 приёма в день), структура (сбалансированная тарелка: ½ овощи/фрукты, ¼ белок, ¼ углеводы + жиры), максимум пользы при минимуме затрат. Цельные продукты с высокой питательной плотностью; почему цельные — нутриенты для восстановления, микробиота, устойчивое насыщение. Инфографика рекомендаций, список продуктов, рецепты на 3 дня, подсказка «Чем заменить?», рацион из доставки и заморозки. Гибкость и отсутствие запретов — расширение рациона, сладкое и снеки могут быть частью, но не основой. Перекусы — рабочий инструмент; на 2-й неделе — инструмент по сигналам голода и насыщения.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Понятна ли схема тарелки и регулярность 3–4 приёма</li>
+                <li>Сохранила ли инфографику, список продуктов, рецепты; есть ли доступ к заморозкам/доставке</li>
+                <li>Вопросы по цельным продуктам и гибкости (сладкое, перекусы)</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="6" data-day="понедельник" data-search="микробиота 5-4-3-2-1-0 клетчатка разнообразие">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Понедельник</div>
+            <div class="entry-summary">Эксперимент для микробиоты: схема 5-4-3-2-1-0, фокус на разнообразии растительных продуктов, цельнозерновых, бобовых и рыбы.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Удается ли набирать баллы по чек-листу и где сложнее всего</li>
+                <li>Есть ли дискомфорт ЖКТ и как адаптировать задание</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="7" data-day="понедельник" data-search="белок сытость баланс тарелки эксперимент">
+            <div class="entry-weekday">Уровень 2 · Неделя 2 · Понедельник</div>
+            <div class="entry-summary">Эксперимент «белок для сытости»: смещение баланса тарелки в сторону источников белка и наблюдение за длительностью насыщения.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>В каких приемах пищи белковая тарелка дает лучший эффект</li>
+                <li>Какие источники белка проще всего внедрять ежедневно</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="8" data-day="понедельник" data-search="углеводы энергия баланс тарелки крупы">
+            <div class="entry-weekday">Уровень 2 · Неделя 3 · Понедельник</div>
+            <div class="entry-summary">Эксперимент «углеводная подзарядка»: увеличить долю источников углеводов в одном приеме пищи и отслеживать уровень энергии в течение дня.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как меняются энергия и тяга к сладкому при новом балансе</li>
+                <li>Какие крупы и рецепты удалось добавить в меню</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="9" data-day="понедельник" data-search="сначала овощи последовательность прием пищи насыщение">
+            <div class="entry-weekday">Уровень 2 · Неделя 4 · Понедельник</div>
+            <div class="entry-summary">Финальный эксперимент: начинать прием пищи с овощей без изменения состава тарелки, наблюдать за насыщением и размером порции.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Получается ли удерживать последовательность «сначала овощи»</li>
+                <li>Есть ли изменения по насыщению и объему еды</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="10" data-day="понедельник" data-search="итоги питания эксперименты фри флоу питание вне дома">
+            <div class="entry-weekday">Уровень 2 · Неделя 5 · Понедельник</div>
+            <div class="entry-summary">Итоги работы с питанием: зафиксировать успехи и выбрать практики на период Free flow. Отдельно — как собирать сбалансированный прием пищи в кафе и в гостях.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие эксперименты последних недель хочется оставить надолго</li>
+                <li>Какие сложности остаются в питании и что взять в фокус дальше</li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Тренировки: только статьи и тренировочный фокус недели -->
+      <section id="sphere-train" class="content-block">
+        <h1>Тренировки</h1>
+        <div class="meta">Статьи и тренировочный фокус недели (без названий тренировок)</div>
+        <p class="sphere-intro">Только текстовые материалы: статьи, доп. комплексы мамской самопомощи (суббота), тренировочный фокус недели.</p>
+        <div class="sphere-toolbar">
+          <div>
+            <label>Недели:</label>
+            <div class="week-filters" data-weeks="0,1,2,3,4,5,6,7,8,9,10,11"><div class="week-group"><span class="week-group-title">Первый уровень</span><label><input type="checkbox" value="0"><span>Вводная</span></label><label><input type="checkbox" value="1"><span>1</span></label><label><input type="checkbox" value="2"><span>2</span></label><label><input type="checkbox" value="3"><span>3</span></label><label><input type="checkbox" value="4"><span>4</span></label><label><input type="checkbox" value="5"><span>5</span></label></div><div class="week-group level-two"><span class="week-group-title">Второй уровень</span><label><input type="checkbox" value="11"><span>Вводная</span></label><label><input type="checkbox" value="6"><span>1</span></label><label><input type="checkbox" value="7"><span>2</span></label><label><input type="checkbox" value="8"><span>3</span></label><label><input type="checkbox" value="9"><span>4</span></label><label><input type="checkbox" value="10"><span>5</span></label></div></div></div>
+          <div>
+            <label>Дни:</label>
+            <div class="day-filters">
+              <label><input type="checkbox" value="понедельник"> <span>Пн</span></label>
+              <label><input type="checkbox" value="вторник"> <span>Вт</span></label>
+              <label><input type="checkbox" value="среда"> <span>Ср</span></label>
+              <label><input type="checkbox" value="четверг"> <span>Чт</span></label>
+              <label><input type="checkbox" value="пятница"> <span>Пт</span></label>
+              <label><input type="checkbox" value="суббота"> <span>Сб</span></label>
+              <label><input type="checkbox" value="воскресенье"> <span>Вс</span></label>
+              <label><input type="checkbox" value="фокус"> <span>Фокус</span></label>
+            </div>
+          </div>
+          <div class="sphere-search-wrap">
+            <input type="text" class="sphere-search" placeholder="Поиск по ключевым словам...">
+          </div>
+        </div>
+        <ul class="entry-list">
+          <li data-week="0" data-day="вводная" data-search="вводная тренировки форма кроссовки топ гайд подготовка цели">
+            <div class="entry-weekday">Вводная · Уровень 1</div>
+            <div class="entry-summary">Подготовка к тренировкам: проверить, что готово — кроссовки, форма, спортивный топ с хорошей фиксацией груди. Гайд по выбору формы (ссылка в ЛК). Цели на курс могут включать: регулярно тренироваться и больше двигаться, подтянуть и укрепить тело, улучшить осанку, укрепить мышцы тазового дна, похудеть, чувствовать заботу о себе, увеличить уровень энергии. Выбрать не более трёх целей для концентрации.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Готова ли форма, кроссовки, топ с фиксацией груди; смотрела ли гайд</li>
+                <li>Какие цели по тренировкам выбрала (не больше трёх)</li>
+                <li>Есть ли противопоказания, нужна ли осторожность</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="вторник" data-search="вакуум противопоказания живот">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Вторник</div>
+            <div class="entry-summary">Статья: упражнение «Вакуум» — противопоказания (грыжи, диастаз, беременность и др.). Вариант: дыхание с форсированным выдохом.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Читала ли статью про вакуум; есть ли у неё противопоказания</li>
+                <li>Делает ли вакуум или вариант с форсированным выдохом</li>
+                <li>Ощущения, дискомфорт при выполнении</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="вторник" data-search="диастаз тазовое дно мышцы живота восстановление">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Вторник</div>
+            <div class="entry-summary">Статья: диастаз и мышцы тазового дна. Восстановление глубоких мышц, почему не скручивания и планка.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Читала ли статью; есть ли диастаз, беспокойство по тазовому дну</li>
+                <li>Понимает ли, почему не скручивания/планка на старте</li>
+                <li>Делает ли антидиастазные комплексы, как переносит</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="суббота" data-search="мамская самопомощь суббота трапеция Бардакова">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Болит трапеция». Тренер: Бардакова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пробовала ли комплекс «Болит трапеция»</li>
+                <li>Есть ли напряжение в трапеции, помогает ли комплекс</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="фокус" data-search="фокус недели адаптация">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус: адаптация, базовая сила, антидиастазные комплексы.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как идёт адаптация к нагрузке, не перегружается ли</li>
+                <li>Выполняет ли базовые силовые и антидиастазные блоки</li>
+                <li>Что мешает или что хотела бы скорректировать</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 1 утро вечер сила кардио антидиастаз длительность сложность">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность (сила, кардио, антидиастаз, доп. комплекс), длительность, сложность, необходимость кроссовок.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">СИЛА 13 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО/СИЛА 22 мин, сл. 2, без кроссовок</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 12 мин, сл. 1, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 11 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО/СИЛА 25 мин, сл. 3, без кроссовок</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 12 мин, сл. 1, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 10 мин, сл. 2</td><td class="slot-vecher">СИЛА 21 мин, сл. 2, без кроссовок</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 12 мин, сл. 1, без кроссовок</td><td class="slot-vecher">Доп. комплекс 11 мин, сл. 1, без кроссовок</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>СИЛА</b>: нет ли боли в пояснице/коленях/запястьях; получается ли держать технику на сл. 2</li>
+                <li><b>КАРДИО/СИЛА</b>: как переносит по дыханию/пульсу; успевает ли восстановиться к следующему дню</li>
+                <li><b>АНТИДИАСТАЗ</b>: нет ли ощущения давления вниз, выпячивания живота («домика»), дискомфорта в тазовом дне; получается ли выстроить дыхание</li>
+                <li><b>Сб доп. комплекс</b> «если болит трапеция»: в какие моменты болит сильнее (ношение/кормление/сон); помогает ли комплекс и что меняется после</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="вторник" data-search="ходьба шагомер 5000 шагов польза восстановление">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Вторник</div>
+            <div class="entry-summary">Задание по физической активности: ходьба с этой недели. Шагомер, не менее 5000 шагов в день. О пользе ходьбы для восстановления (ВОЗ 150–300 мин в неделю). Подкаст «Инструкция не прилагается».</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Добавила ли ходьбу, есть ли шагомер; получается ли около 5000 шагов</li>
+                <li>Что мешает гулять, как встроить в день</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="суббота" data-search="мамская самопомощь суббота поясница Торокулова">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Суббота</div>
+            <div class="entry-summary">Расслабление поясницы. Тренер: Торокулова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Делала ли комплекс на поясницу; есть ли боли в пояснице</li>
+                <li>Как сочетает с основной нагрузкой; нужны ли упрощения</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус: ходьба, базовая сила, антидиастаз.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Ходьба: объём, регулярность</li>
+                <li>Базовые силовые и антидиастаз: как выполняет, нужны ли упрощения</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 2 утро вечер сила кардио антидиастаз длительность сложность">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">СИЛА 11 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО/СИЛА 26 мин, сл. 2</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 11 мин, сл. 1, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 10 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО/СИЛА 22 мин, сл. 2</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 11 мин, сл. 1, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 10 мин, сл. 2</td><td class="slot-vecher">СИЛА 18 мин, сл. 2</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 11 мин, сл. 1, без кроссовок</td><td class="slot-vecher">Доп. комплекс 8 мин, сл. 1, без кроссовок</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>СИЛА</b>: получается ли сохранять технику и ощущение работы мышц; нет ли «перегруза» спины/шеи</li>
+                <li><b>КАРДИО/СИЛА</b>: комфортна ли интенсивность; есть ли одышка/головокружение; нужен ли более мягкий темп</li>
+                <li><b>АНТИДИАСТАЗ</b>: комфорт в животе и тазовом дне; нет ли болей/усиления симптомов</li>
+                <li><b>Сб доп. комплекс</b> «расслабить поясницу»: где именно напряжение (поясница/ягодицы); помогает ли после прогулок/ношения ребёнка</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="вторник" data-search="ходьба прогулка пищеварение перистальтика после завтрака подкаст">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Вторник</div>
+            <div class="entry-summary">Задание по ходьбе: прогулка через 20–30 мин после завтрака (влияние на пищеварение, перистальтика). Подкаст «Никакого правильно».</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пробует ли прогулку после завтрака; замечает ли эффект на пищеварение</li>
+                <li>Удаётся ли встроить ходьбу в расписание; что мешает</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="суббота" data-search="мамская самопомощь суббота шея Торокулова">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Расслабление шеи». Тренер: Торокулова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Напряжение в шее; делала ли комплекс «Расслабление шеи»</li>
+                <li>Помогает ли; нужны ли другие упражнения на шею</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус: ходьба, антидиастаз.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Регулярность ходьбы и антидиастазных блоков</li>
+                <li>Что даётся легко, что сложно; нужны ли корректировки</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 3 утро вечер сила кардио антидиастаз длительность сложность">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">СИЛА 11 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО 23 мин, сл. 2</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 7 мин, сл. 1, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 10 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО 24 мин, сл. 2</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 7 мин, сл. 1, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">СИЛА 9 мин, сл. 2, без кроссовок</td><td class="slot-vecher">СИЛА 22 мин, сл. 2</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 7 мин, сл. 1, без кроссовок</td><td class="slot-vecher">Доп. комплекс 12 мин, сл. 1, без кроссовок</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>СИЛА</b>: техника и самочувствие после; хватает ли восстановления</li>
+                <li><b>КАРДИО</b>: как переносит по дыханию/пульсу; остаются ли силы на быт и прогулки</li>
+                <li><b>АНТИДИАСТАЗ</b>: нет ли неприятных ощущений в животе/тазовом дне; получается ли контролировать выдох и корпус</li>
+                <li><b>Сб доп. комплекс</b> «расслабление шеи»: есть ли головные боли/зажимы; помогает ли снять напряжение после дня</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="вторник" data-search="дыхание диафрагма после родов тазовое дно ходьба задание">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Вторник</div>
+            <div class="entry-summary">Статья: изменения в дыхании после родов, «раздышаться», диафрагма. Правильное дыхание на тренировках, глубокие мышцы кора. Задание по ходьбе: 5 мин обычный шаг + 2 мин форсированный выдох от низа живота (тазовое дно), повторить 3 раза. Подкаст «Искусство для пацанчиков».</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Читала ли статью про дыхание и диафрагму</li>
+                <li>Пробует ли задание по ходьбе с форсированным выдохом (тазовое дно)</li>
+                <li>Дышит ли осознанно на тренировках</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="суббота" data-search="мамская самопомощь суббота боку Князева">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Спала на одном боку». Тренер: Князева.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Спит ли на одном боку, есть ли зажимы; делала ли комплекс</li>
+                <li>Ощущения после комплекса; что ещё хотела бы разгрузить</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус: дыхание, тазовое дно.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Фокус на дыхании и тазовом дне: как выполняет, есть ли вопросы</li>
+                <li>Замечает ли улучшения; дискомфорт при выполнении</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 4 утро вечер сила кардио антидиастаз длительность сложность">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">СИЛА 10 мин, сл. 2</td><td class="slot-vecher">СИЛА 24 мин, сл. 3</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 1, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 11 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО/СИЛА 23 мин, сл. 3, без кроссовок</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 1, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 10 мин, сл. 2</td><td class="slot-vecher">СИЛА 22 мин, сл. 3, без кроссовок</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 1, без кроссовок</td><td class="slot-vecher">Доп. комплекс 9 мин, сл. 1, без кроссовок</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>СИЛА</b>: как переносит сл. 3 в основной тренировке; нет ли болей; нужна ли регрессия</li>
+                <li><b>КАРДИО/СИЛА</b>: как по дыханию и восстановлению; хватает ли энергии на неделю</li>
+                <li><b>АНТИДИАСТАЗ</b>: получается ли сохранять контроль корпуса и дыхания; нет ли дискомфорта в тазовом дне</li>
+                <li><b>Сб доп. комплекс</b> «спала на одном боку»: где зажимы (таз/поясница/плечо); помогает ли восстановить симметрию</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="суббота" data-search="мамская самопомощь суббота спина прогулка Бардакова">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Спина устала после прогулки». Тренер: Бардакова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Устаёт ли спина после прогулок; пробовала ли комплекс</li>
+                <li>Помогает ли; как часто удаётся делать</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус по плану курса.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Прогресс по тренировочному плану недели; что скорректировать</li>
+                <li>Самочувствие, усталость; нужна ли разгрузка или, наоборот, усложнение</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 5 утро вечер сила кардио антидиастаз длительность сложность">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">СИЛА 11 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО/СИЛА 25 мин, сл. 3</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 8 мин, сл. 2, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 9 мин, сл. 2, без кроссовок</td><td class="slot-vecher">КАРДИО/СИЛА 22 мин, сл. 2</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 8 мин, сл. 2, без кроссовок</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 10 мин, сл. 2</td><td class="slot-vecher">СИЛА 22 мин, сл. 3</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 8 мин, сл. 2, без кроссовок</td><td class="slot-vecher">Доп. комплекс 10 мин, сл. 1, без кроссовок</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>СИЛА</b>: как идёт прогресс и техника; не усиливается ли напряжение в плечах/шее</li>
+                <li><b>КАРДИО/СИЛА</b>: комфортна ли нагрузка сл. 3; есть ли переутомление</li>
+                <li><b>АНТИДИАСТАЗ</b>: есть ли контроль корпуса; нет ли неприятных ощущений</li>
+                <li><b>Сб доп. комплекс</b> «спина устала после прогулки»: когда сильнее устаёт (коляска/переноска); что помогает разгрузиться</li>
+              </ul>
+            </div>
+          </li>
+          <li class="level-boundary" data-week="5" data-search="окончание завершение первого уровня граница уровней"><div class="entry-weekday">Завершение уровня 1</div><div class="entry-summary">Пятая неделя — последняя неделя первого уровня. Далее начинается вводная неделя второго уровня.</div></li><li data-week="11" data-day="вводная" data-search="вводная тренировки форма кроссовки топ гайд подготовка цели вводная уровень 2 второй уровень">
+            <div class="entry-weekday">Вводная · Уровень 2</div>
+            <div class="entry-summary">Вводная неделя второго уровня: Подготовка к тренировкам: проверить, что готово — кроссовки, форма, спортивный топ с хорошей фиксацией груди. Гайд по выбору формы (ссылка в ЛК). Цели на курс могут включать: регулярно тренироваться и больше двигаться, подтянуть и укрепить тело, улучшить осанку, укрепить мышцы тазового дна, похудеть, чувствовать заботу о себе, увеличить уровень энергии. Выбрать не более трёх целей для концентрации.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Готова ли форма, кроссовки, топ с фиксацией груди; смотрела ли гайд</li>
+                <li>Какие цели по тренировкам выбрала (не больше трёх)</li>
+                <li>Есть ли противопоказания, нужна ли осторожность</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="6" data-day="вторник" data-search="прогулка вечерняя сон настроение подкаст ходьба">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Вторник</div>
+            <div class="entry-summary">Задание по ходьбе: вечерняя прогулка 20 минут за 1,5–2 ч до сна как ритуал снятия напряжения; опционально подкаст.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Получается ли выходить вечером; как влияет на сон и настроение</li>
+                <li>Что мешает — погода, время, укладывание ребёнка</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="6" data-day="суббота" data-search="мамская самопомощь суббота ноги Барновская">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Отекают ноги». Тренер: Барновская.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Есть ли отёки ног; делала ли комплекс</li>
+                <li>Помогает ли; в какое время дня удобнее делать</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="6" data-day="суббота" data-search="форма спорт одежда подборка тренировки">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Суббота</div>
+            <div class="entry-summary">Подборка спортивной формы для домашних тренировок (гайд курса): удобные комплекты и мотивация через «надеть форму — начать тренировку».</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Помогает ли отдельная форма переключаться в режим тренировки</li>
+                <li>Чего не хватает в экипировке для домашних занятий</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="6" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус по плану курса.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Фокус недели: выполнение, нагрузка, вопросы</li>
+                <li>Что получается, что хотела бы изменить в плане</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="6" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 6 утро вечер сила кардио антидиастаз длительность сложность">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">СИЛА 11 мин, сл. 2</td><td class="slot-vecher">СИЛА 24 мин, сл. 2</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 9 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 9 мин, сл. 2, кроссовки</td><td class="slot-vecher">КАРДИО 24 мин, сл. 3, кроссовки</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 9 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 10 мин, сл. 2, кроссовки</td><td class="slot-vecher">СИЛА 23 мин, сл. 2</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 9 мин, сл. 2</td><td class="slot-vecher">Доп. комплекс 9 мин, сл. 1</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>СИЛА</b>: как переносит утро/вечер; нужна ли корректировка объёма</li>
+                <li><b>КАРДИО</b>: комфортна ли интенсивность; нет ли неприятных симптомов (головокружение/слабость)</li>
+                <li><b>АНТИДИАСТАЗ</b>: нет ли дискомфорта в животе/тазовом дне; удаётся ли держать дыхание</li>
+                <li><b>Сб доп. комплекс</b> «отекают ноги»: когда сильнее отёки; помогает ли комплекс и что ещё облегчает (режим, прогулки)</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="7" data-day="суббота" data-search="мамская самопомощь суббота лопатки Барновская">
+            <div class="entry-weekday">Уровень 2 · Неделя 2 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Болит между лопатками». Тренер: Барновская.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Боли/напряжение между лопатками; пробовала ли комплекс</li>
+                <li>После каких действий усиливается; помогает ли регулярное выполнение</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="7" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 2 · Неделя 2 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус по плану курса.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Фокус недели: как идёт, что поддержать</li>
+                <li>Регулярность тренировок; что мешает или мотивирует</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="7" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 7 утро вечер сила кардио антидиастаз функциональная мобильность длительность сложность">
+            <div class="entry-weekday">Уровень 2 · Неделя 2 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">СИЛА 11 мин, сл. 2</td><td class="slot-vecher">Функциональная тренировка 23 мин, сл. 3, кроссовки</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">Тренировка на мобильность 10 мин, сл. 1</td><td class="slot-vecher">КАРДИО/СИЛА 23 мин, сл. 3, кроссовки</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 9 мин, сл. 2, кроссовки</td><td class="slot-vecher">СИЛА 23 мин, сл. 2</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 2</td><td class="slot-vecher">Доп. комплекс 8 мин, сл. 1</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>Функциональная</b>: комфортны ли прыжковые/динамичные элементы (если есть); нет ли болей в коленях/стопах; нужны ли замены</li>
+                <li><b>Мобильность</b>: где скованность сильнее всего; что улучшилось в ощущениях и диапазоне движения</li>
+                <li><b>АНТИДИАСТАЗ</b>: контроль корпуса/дыхания; нет ли дискомфорта в тазовом дне</li>
+                <li><b>Сб доп. комплекс</b> «болит между лопатками»: что провоцирует (кормление/переноска/сон); помогает ли снять напряжение</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="8" data-day="суббота" data-search="мамская самопомощь суббота уснуть Торокулова">
+            <div class="entry-weekday">Уровень 2 · Неделя 3 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Не могу уснуть». Тренер: Торокулова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Трудности с засыпанием; пробовала ли комплекс «Не могу уснуть»</li>
+                <li>Помогает ли расслабиться; когда делает — перед сном или в течение дня</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="8" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 2 · Неделя 3 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус по плану курса.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Фокус недели: нагрузка, прогресс</li>
+                <li>Самочувствие; есть ли вопросы по технике или объёму</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="8" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 8 утро вечер сила кардио антидиастаз функциональная мобильность длительность сложность">
+            <div class="entry-weekday">Уровень 2 · Неделя 3 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">СИЛА 9 мин, сл. 2, кроссовки</td><td class="slot-vecher">Функциональная тренировка 22 мин, сл. 3, кроссовки</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 10 мин, сл. 2</td><td class="slot-vecher">СИЛА 21 мин, сл. 3, кроссовки</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 9 мин, сл. 2, кроссовки</td><td class="slot-vecher">СИЛА+МОБИЛЬНОСТЬ 24 мин, сл. 2</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 10 мин, сл. 2</td><td class="slot-vecher">Доп. комплекс 12 мин, сл. 1</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>Функциональная / СИЛА</b>: как переносит сл. 3; нет ли перегруза; получается ли держать технику</li>
+                <li><b>СИЛА+МОБИЛЬНОСТЬ</b>: даёт ли ощущение «разгрузки»; что стало легче в движении</li>
+                <li><b>АНТИДИАСТАЗ</b>: ощущения в животе/тазовом дне; сохраняется ли контроль корпуса</li>
+                <li><b>Сб доп. комплекс</b> «не могу уснуть»: в какое время делает; помогает ли засыпать/расслабляться; что мешает сну</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="9" data-day="суббота" data-search="мамская самопомощь суббота лопатка Князева">
+            <div class="entry-weekday">Уровень 2 · Неделя 4 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Болит под лопаткой». Тренер: Князева.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Дискомфорт под лопаткой; делала ли комплекс</li>
+                <li>Связано ли с позой при кормлении/ношении ребёнка; что облегчает</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="9" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 2 · Неделя 4 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус по плану курса.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Фокус недели: как выполняет, что доработать</li>
+                <li>Планы по тренировкам после курса; что закрепить</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="9" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 9 утро вечер сила кардио антидиастаз длительность сложность">
+            <div class="entry-weekday">Уровень 2 · Неделя 4 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">КАРДИО 8 мин, сл. 2, кроссовки</td><td class="slot-vecher">СИЛА 22 мин, сл. 3, кроссовки</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 11 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 11 мин, сл. 2</td><td class="slot-vecher">КАРДИО/СИЛА 22 мин, сл. 3, кроссовки</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 11 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 10 мин, сл. 2, кроссовки</td><td class="slot-vecher">СИЛА 20 мин, сл. 3, кроссовки</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 11 мин, сл. 2</td><td class="slot-vecher">Доп. комплекс 10 мин, сл. 1</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>КАРДИО</b>: комфортен ли темп; как по дыханию/пульсу; нет ли переутомления</li>
+                <li><b>СИЛА</b>: как идёт сл. 3; нет ли болей; нужна ли регрессия/пауза</li>
+                <li><b>АНТИДИАСТАЗ</b>: ощущения в тазовом дне; нет ли давления вниз/дискомфорта</li>
+                <li><b>Сб доп. комплекс</b> «болит под лопаткой»: с какой стороны и после чего; помогает ли; нужно ли менять бытовые позы (кормление/ношение)</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="10" data-day="суббота" data-search="мамская самопомощь суббота перекос ребёнок рука Тодорова">
+            <div class="entry-weekday">Уровень 2 · Неделя 5 · Суббота</div>
+            <div class="entry-summary">Комплекс мамской самопомощи «Перекос на один бок, так как ношу ребёнка все время на одной руке». Тренер: Тодорова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Носит ли ребёнка на одной руке, есть ли перекос; пробовала ли комплекс</li>
+                <li>Пробует ли менять сторону ношения; ощущения после комплекса</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="10" data-day="фокус" data-search="фокус недели">
+            <div class="entry-weekday">Уровень 2 · Неделя 5 · Фокус недели</div>
+            <div class="entry-summary">Тренировочный фокус по плану курса.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Итоги по тренировкам за курс; что закрепить дальше</li>
+                <li>Какие привычки сформировались; нужна ли поддержка в поддержании</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="10" data-day="понедельник вторник среда четверг пятница суббота" data-search="план неделя 10 утро вечер сила кардио антидиастаз длительность сложность">
+            <div class="entry-weekday">Уровень 2 · Неделя 5 · План тренировок по дням</div>
+            <div class="entry-summary">Техническая информация из плана: направленность, длительность, сложность, кроссовки.</div>
+            <div class="entry-train-plan">
+              <span class="entry-train-plan-label">Утро / Основная (вечер)</span>
+              <table>
+                <tr><th>День</th><th>Утро</th><th>Основная (вечер)</th></tr>
+                <tr><td>Пн</td><td class="slot-utro">КАРДИО, сл. 2, кроссовки</td><td class="slot-vecher">СИЛА 23 мин, сл. 2</td></tr>
+                <tr><td>Вт</td><td class="slot-utro">АНТИДИАСТАЗ 9 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Ср</td><td class="slot-utro">СИЛА 11 мин, сл. 2</td><td class="slot-vecher">КАРДИО 22 мин, сл. 2, кроссовки</td></tr>
+                <tr><td>Чт</td><td class="slot-utro">АНТИДИАСТАЗ 9 мин, сл. 2</td><td class="slot-vecher">—</td></tr>
+                <tr><td>Пт</td><td class="slot-utro">КАРДИО 10 мин, сл. 2, кроссовки</td><td class="slot-vecher">СИЛА 23 мин, сл. 3</td></tr>
+                <tr><td>Сб</td><td class="slot-utro">АНТИДИАСТАЗ 9 мин, сл. 2</td><td class="slot-vecher">Доп. комплекс 9 мин, сл. 1</td></tr>
+                <tr><td>Вс</td><td colspan="2">Выходной</td></tr>
+              </table>
+            </div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li><b>КАРДИО</b>: комфортен ли темп; хватает ли восстановления; нет ли неприятных симптомов</li>
+                <li><b>СИЛА</b>: как переносит сл. 3 в конце курса; нет ли болей; что хочет сохранить дальше</li>
+                <li><b>АНТИДИАСТАЗ</b>: контроль корпуса и дыхания; как ощущается тазовое дно</li>
+                <li><b>Сб доп. комплекс</b> «перекос на один бок…»: замечает ли перекос в быту; помогает ли комплекс; получается ли менять сторону ношения ребёнка</li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Психология -->
+      <section id="sphere-psycho" class="content-block">
+        <h1>Психология</h1>
+        <div class="meta">Лекции психотерапевта и практики на стикере</div>
+        <p class="sphere-intro">Каждую среду — лекция/подкаст + короткая практика на стикере.</p>
+        <div class="sphere-toolbar">
+          <div>
+            <label>Недели:</label>
+            <div class="week-filters" data-weeks="1,2,3,4,5,6,7,8,9,10"><div class="week-group"><span class="week-group-title">Первый уровень</span><label><input type="checkbox" value="1"><span>1</span></label><label><input type="checkbox" value="2"><span>2</span></label><label><input type="checkbox" value="3"><span>3</span></label><label><input type="checkbox" value="4"><span>4</span></label><label><input type="checkbox" value="5"><span>5</span></label></div><div class="week-group level-two"><span class="week-group-title">Второй уровень</span><label><input type="checkbox" value="6"><span>1</span></label><label><input type="checkbox" value="7"><span>2</span></label><label><input type="checkbox" value="8"><span>3</span></label><label><input type="checkbox" value="9"><span>4</span></label><label><input type="checkbox" value="10"><span>5</span></label></div></div></div>
+          <div>
+            <label>Дни:</label>
+            <div class="day-filters">
+              <label><input type="checkbox" value="понедельник"> <span>Пн</span></label>
+              <label><input type="checkbox" value="вторник"> <span>Вт</span></label>
+              <label><input type="checkbox" value="среда"> <span>Ср</span></label>
+              <label><input type="checkbox" value="четверг"> <span>Чт</span></label>
+              <label><input type="checkbox" value="пятница"> <span>Пт</span></label>
+              <label><input type="checkbox" value="суббота"> <span>Сб</span></label>
+              <label><input type="checkbox" value="воскресенье"> <span>Вс</span></label>
+              <label><input type="checkbox" value="фокус"> <span>Фокус</span></label>
+            </div>
+          </div>
+          <div class="sphere-search-wrap">
+            <input type="text" class="sphere-search" placeholder="Поиск по ключевым словам...">
+          </div>
+        </div>
+        <ul class="entry-list">
+          <li data-week="1" data-day="среда" data-search="базовое состояние выгорание бессилие дрожание практика стикер">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Среда</div>
+            <div class="entry-summary">Базовое состояние, родительское выгорание. Потеря «себя» после родов, чувство бессилия. Практика «Дрожание» на стикере.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Слушала ли лекцию; откликнулась ли тема выгорания и бессилия</li>
+                <li>Пробовала ли практику «Дрожание»; нужна ли поддержка</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="среда" data-search="эмоциональный голод физический отличить триггеры пауза осознание Верецкая">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Среда</div>
+            <div class="entry-summary">Эмоциональный голод: как узнать и что делать. Физический vs эмоциональный голод, триггеры (стресс, скука, одиночество, усталость). Пауза, альтернативы, осознанное eating. Практика на стикере «Температурный контраст» (умыться прохладной водой). Лекция Евгении Верецкой.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Замечает ли разницу эмоционального и физического голода; какие триггеры свои</li>
+                <li>Пробует ли паузу и альтернативы; делала ли практику «Температурный контраст»</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="среда" data-search="усталость физическая эмоциональная ментальная сенсорная выгорание отдых не еда">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Среда</div>
+            <div class="entry-summary">Типы усталости: физическая, эмоциональная, ментальная, сенсорная, хроническая. Связь усталости и еды. Главное лекарство — отдых и забота о себе. Практика «Да — Нет»: 5 кивков «да», 5 поворотов «нет» (шея). Лекция Евгении Верецкой.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какой тип усталости чаще; связь с едой — замечает ли</li>
+                <li>Удаётся ли отдых и забота о себе; пробовала ли практику «Да — Нет»</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="среда" data-search="привычки петля Дахигг триггер действие награда микрошаг 21 день">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Среда</div>
+            <div class="entry-summary">Как превратить действия в привычки. Петля привычки (сигнал — действие — награда). Микрошаги, регулярность, награда после действия. Почему привычки не приживаются. Практика «Арома-якорь»: один аромат только в моменты отдыха. Лекция Евгении Верецкой.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какую привычку хочет внедрить; пробует ли микрошаги</li>
+                <li>Практика «Арома-якорь»: выбрала ли аромат, использует ли в отдыхе</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="среда" data-search="мотивация выгорание восстановление ресурс">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Среда</div>
+            <div class="entry-summary">Куда пропадает мотивация и как ее возвращать без давления: опора на маленькие действия, ресурс и реалистичный план.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Что сильнее всего снижает мотивацию в текущем ритме</li>
+                <li>Какой маленький шаг реально делать регулярно</li>
+              </ul>
+            </div>
+          </li>
+          <li class="level-boundary" data-week="5" data-search="окончание завершение первого уровня граница уровней"><div class="entry-weekday">Завершение уровня 1</div><div class="entry-summary">Пятая неделя — последняя неделя первого уровня. Далее начинается вводная неделя второго уровня.</div></li><li data-week="6" data-day="среда" data-search="баланс ролей приоритеты материнство работа">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Среда</div>
+            <div class="entry-summary">Материнство и другие роли: как перестать требовать от себя «успевать все» и гибко расставлять приоритеты по ситуациям.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие 1–2 сферы сейчас приоритетны и почему</li>
+                <li>Что можно временно упростить или делегировать</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="7" data-day="среда" data-search="личные границы мама давление советы">
+            <div class="entry-weekday">Уровень 2 · Неделя 2 · Среда</div>
+            <div class="entry-summary">Личные границы мамы: как замечать нарушение комфорта, мягко обозначать «нет» и сохранять контакт с близкими.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>В каких ситуациях чаще всего сложно держать границы</li>
+                <li>Какие формулировки хочется попробовать в разговоре с близкими</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="8" data-day="среда" data-search="монотонность день сурка рутина разнообразие">
+            <div class="entry-weekday">Уровень 2 · Неделя 3 · Среда</div>
+            <div class="entry-summary">Монотонность и «день сурка» в материнстве: как добавлять разнообразие маленькими шагами и снижать эмоциональное истощение.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Когда ощущение монотонности становится самым сильным</li>
+                <li>Какие короткие поддерживающие действия хочется внедрить</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="9" data-day="среда" data-search="плач протест расставание ребенок фрустрация">
+            <div class="entry-weekday">Уровень 2 · Неделя 4 · Среда</div>
+            <div class="entry-summary">Как выдерживать плач и протест ребенка при расставании: поддержка, эмоциональное отражение и спокойные границы взрослого.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие ситуации расставания самые сложные эмоционально</li>
+                <li>Какие фразы поддержки ребенку лучше всего срабатывают</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="10" data-day="среда" data-search="время на себя забота о себе окна в дне">
+            <div class="entry-weekday">Уровень 2 · Неделя 5 · Среда</div>
+            <div class="entry-summary">Как находить время на себя в реальном режиме дня: маленькие окна, бережный ритм и устойчивые способы восстановления.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие практики заботы о себе реально удавалось держать на курсе</li>
+                <li>Что хочется сохранить после завершения программы</li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Кожа и уход -->
+      <section id="sphere-skin" class="content-block">
+        <h1>Кожа и уход</h1>
+        <div class="meta">Дерматолог (недели 1–5): грудь, рубец, растяжки, кожа ребёнка, волосы и ногти, уход за кожей мамы</div>
+        <p class="sphere-intro">Четверг — лекции дерматолога (недели 1–5; видео/подкаст в ЛК). В другие недели темы четверга относятся к другим сферам — при выборе недели 6–10 здесь пусто.</p>
+        <div class="sphere-toolbar">
+          <div>
+            <label>Недели:</label>
+            <div class="week-filters" data-weeks="1,2,3,4,5"><div class="week-group"><span class="week-group-title">Первый уровень</span><label><input type="checkbox" value="1"><span>1</span></label><label><input type="checkbox" value="2"><span>2</span></label><label><input type="checkbox" value="3"><span>3</span></label><label><input type="checkbox" value="4"><span>4</span></label><label><input type="checkbox" value="5"><span>5</span></label></div></div></div>
+          <div>
+            <label>Дни:</label>
+            <div class="day-filters">
+              <label><input type="checkbox" value="понедельник"> <span>Пн</span></label>
+              <label><input type="checkbox" value="вторник"> <span>Вт</span></label>
+              <label><input type="checkbox" value="среда"> <span>Ср</span></label>
+              <label><input type="checkbox" value="четверг"> <span>Чт</span></label>
+              <label><input type="checkbox" value="пятница"> <span>Пт</span></label>
+              <label><input type="checkbox" value="суббота"> <span>Сб</span></label>
+              <label><input type="checkbox" value="воскресенье"> <span>Вс</span></label>
+              <label><input type="checkbox" value="фокус"> <span>Фокус</span></label>
+            </div>
+          </div>
+          <div class="sphere-search-wrap">
+            <input type="text" class="sphere-search" placeholder="Поиск по ключевым словам...">
+          </div>
+        </div>
+        <ul class="entry-list">
+          <li data-week="1" data-day="четверг" data-search="грудь рубец кесарево растяжки силикон эмоленты">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Четверг</div>
+            <div class="entry-summary">Здоровье и красота груди после родов. Уход за рубцом после кесарева (фазы заживления, силиконовые гели). Растяжки. Лекция, подкаст.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Смотрела ли лекцию; вопросы по груди, рубцу (если кесарево), растяжкам</li>
+                <li>Использует ли рекомендации по уходу</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="четверг" data-search="кожа младенца купание увлажнение пелёночный дерматит солнце ошибки">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Четверг</div>
+            <div class="entry-summary">Уход за кожей младенца: особенности кожи, купание, увлажнение эмолентами. Пелёночный дерматит, защита от солнца (до 6 мес — только тень). Частые ошибки. Лекция дерматолога.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Вопросы по коже ребёнка, купанию, эмолентам</li>
+                <li>Был ли пелёночный дерматит; как защищает от солнца</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="четверг" data-search="кожа волосы ногти руки выпадение волос ногти ломкость Мхитарян">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Четверг</div>
+            <div class="entry-summary">Изменения кожи, волос и ногтей после родов. Кожа рук, обострения (акне, розацеа). Послеродовое выпадение волос — норма, трихолог при необходимости. Ногти: перчатки, увлажнение, не гель-лак. Лекция Геворга Мхитаряна.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Волнует ли выпадение волос, состояние кожи/ногтей</li>
+                <li>Есть ли обострения (акне, розацеа); нужны ли рекомендации</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="четверг" data-search="пигментация мелазма SPF азелаиновая кислота грудь кормление">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Четверг</div>
+            <div class="entry-summary">Пигментация после родов (мелазма, ареолы, белая линия). Защита от солнца SPF 30+, тональное с оксидом железа. Средства при ГВ: азелаиновая кислота, ниацинамид, витамин С. Чего избегать. Лекция Геворга Мхитаряна.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Есть ли пигментация; использует ли SPF и подходящие средства</li>
+                <li>Кормит ли грудью; вопросы по безопасным средствам</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="четверг" data-search="кожа тело базовый уход программа минимум дерматолог">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Четверг</div>
+            <div class="entry-summary">Качество кожи и тела: базовый уход и программа-минимум по уходу за кожей. Лекция дерматолога (видео/подкаст в ЛК).</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какая базовая рутина ухода уже есть и что мешает регулярности</li>
+                <li>Вопросы по коже, SPF, средствам при ГВ — по лекции</li>
+              </ul>
+            </div>
+          </li>
+        <li class="level-boundary" data-week="5" data-search="окончание завершение первого уровня граница уровней"><div class="entry-weekday">Завершение уровня 1</div><div class="entry-summary">Пятая неделя — последняя неделя первого уровня. Далее начинается вводная неделя второго уровня.</div></li></ul>
+      </section>
+
+      <!-- ГВ -->
+      <section id="sphere-gv" class="content-block">
+        <h1>ГВ</h1>
+        <div class="meta">Лекции консультанта по ГВ — субботы недель 1–6</div>
+        <p class="sphere-intro">Субботние лекции консультанта по ГВ — в программе недель 1–6 (видео/подкаст в ЛК). С недели 7 субботние материалы — другие темы (см. «Тренировки», «Привычки», «Питание»).</p>
+        <div class="sphere-toolbar">
+          <div>
+            <label>Недели:</label>
+            <div class="week-filters" data-weeks="1,2,3,4,5,6"><div class="week-group"><span class="week-group-title">Первый уровень</span><label><input type="checkbox" value="1"><span>1</span></label><label><input type="checkbox" value="2"><span>2</span></label><label><input type="checkbox" value="3"><span>3</span></label><label><input type="checkbox" value="4"><span>4</span></label><label><input type="checkbox" value="5"><span>5</span></label></div><div class="week-group level-two"><span class="week-group-title">Второй уровень</span><label><input type="checkbox" value="6"><span>1</span></label></div></div></div>
+          <div>
+            <label>Дни:</label>
+            <div class="day-filters">
+              <label><input type="checkbox" value="понедельник"> <span>Пн</span></label>
+              <label><input type="checkbox" value="вторник"> <span>Вт</span></label>
+              <label><input type="checkbox" value="среда"> <span>Ср</span></label>
+              <label><input type="checkbox" value="четверг"> <span>Чт</span></label>
+              <label><input type="checkbox" value="пятница"> <span>Пт</span></label>
+              <label><input type="checkbox" value="суббота"> <span>Сб</span></label>
+              <label><input type="checkbox" value="воскресенье"> <span>Вс</span></label>
+              <label><input type="checkbox" value="фокус"> <span>Фокус</span></label>
+            </div>
+          </div>
+          <div class="sphere-search-wrap">
+            <input type="text" class="sphere-search" placeholder="Поиск по ключевым словам...">
+          </div>
+        </div>
+        <ul class="entry-list">
+          <li data-week="1" data-day="суббота" data-search="грудью жизнь мифы ограничения кормящая мама">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Суббота</div>
+            <div class="entry-summary">Можно ли кормить грудью и жить нормальной жизнью? Мифы и ограничения. Что можно и нельзя кормящей маме. Лекция, подкаст.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Кормит ли грудью; какие мифы/ограничения беспокоят</li>
+                <li>Вопросы по образу жизни при ГВ</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="суббота" data-search="завершение гв вина бережный подход смесь фильмы книги подборка">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Суббота</div>
+            <div class="entry-summary">Бережный подход к завершению ГВ. Завершение — не «сломать» ребёнка. Любой срок — достижение. Подборка фильмов и книг на вечер. Саша Жукова (W Clinic).</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Планирует ли завершение ГВ; есть ли тревога или вина</li>
+                <li>Нужна ли поддержка по теме «любой срок — достижение»</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="суббота" data-search="молоко смеси смешанное вскармливание достаточно хорошая мать подборка занятия гаджеты">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Суббота</div>
+            <div class="entry-summary">Молоко, смеси и давление выбора. Смешанное вскармливание — не проигрыш. «Достаточно хорошая мать». Подборка занятий для детей 0–5 лет и вещей для быта. Лекция, подкаст.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Смешанное/ИВ: есть ли чувство вины, давление выбора</li>
+                <li>Откликнулась ли тема «достаточно хорошая мать»</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="суббота" data-search="переноска слинг эрго спина искусственное вскармливание ИВ без стыда">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Суббота</div>
+            <div class="entry-summary">Гайд: переноски, эрго-рюкзаки, слинги (без вреда спине и тазовому дну). Искусственное вскармливание — без стыда и страшилок. Близость при кормлении смесью. Саша Жукова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пользуется ли переносками/слингами; вопросы по эргономике</li>
+                <li>ИВ: есть ли стыд или страхи; нужна ли поддержка</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="суббота" data-search="завершение гв устала кормить решение">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Суббота</div>
+            <div class="entry-summary">Как понять, что мама хочет завершать ГВ, и как подойти к этому решению бережно без чувства вины.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие чувства и сомнения есть вокруг продолжения/завершения ГВ</li>
+                <li>Нужна ли поддержка по мягкому плану завершения</li>
+              </ul>
+            </div>
+          </li>
+          <li class="level-boundary" data-week="5" data-search="окончание завершение первого уровня граница уровней"><div class="entry-weekday">Завершение уровня 1</div><div class="entry-summary">Пятая неделя — последняя неделя первого уровня. Далее начинается вводная неделя второго уровня.</div></li><li data-week="6" data-day="суббота" data-search="зрелая лактация лактостаз симптомы помощь">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Суббота</div>
+            <div class="entry-summary">Зрелая лактация и лактостаз: что норма после первых месяцев, признаки застоя и когда обращаться к врачу.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Есть ли эпизоды застоя, боль или тревога по количеству молока</li>
+                <li>Какие шаги самопомощи уже пробовала и с каким эффектом</li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Детское питание -->
+      <section id="sphere-kids-food" class="content-block">
+        <h1>Детское питание</h1>
+        <div class="meta">Нутрициолог: рацион ребёнка, овощи, приготовление, поведение за столом</div>
+        <p class="sphere-intro">Пятница — лекции по детскому питанию (видео/подкаст в ЛК). Отдельные субботние материалы про рацион мамы помечены в карточках — это не лекции о детях.</p>
+        <div class="sphere-toolbar">
+          <div>
+            <label>Недели:</label>
+            <div class="week-filters" data-weeks="1,2,3,4,5,6,7,8,9,10"><div class="week-group"><span class="week-group-title">Первый уровень</span><label><input type="checkbox" value="1"><span>1</span></label><label><input type="checkbox" value="2"><span>2</span></label><label><input type="checkbox" value="3"><span>3</span></label><label><input type="checkbox" value="4"><span>4</span></label><label><input type="checkbox" value="5"><span>5</span></label></div><div class="week-group level-two"><span class="week-group-title">Второй уровень</span><label><input type="checkbox" value="6"><span>1</span></label><label><input type="checkbox" value="7"><span>2</span></label><label><input type="checkbox" value="8"><span>3</span></label><label><input type="checkbox" value="9"><span>4</span></label><label><input type="checkbox" value="10"><span>5</span></label></div></div></div>
+          <div>
+            <label>Дни:</label>
+            <div class="day-filters">
+              <label><input type="checkbox" value="понедельник"> <span>Пн</span></label>
+              <label><input type="checkbox" value="вторник"> <span>Вт</span></label>
+              <label><input type="checkbox" value="среда"> <span>Ср</span></label>
+              <label><input type="checkbox" value="четверг"> <span>Чт</span></label>
+              <label><input type="checkbox" value="пятница"> <span>Пт</span></label>
+              <label><input type="checkbox" value="суббота"> <span>Сб</span></label>
+              <label><input type="checkbox" value="воскресенье"> <span>Вс</span></label>
+              <label><input type="checkbox" value="фокус"> <span>Фокус</span></label>
+            </div>
+          </div>
+          <div class="sphere-search-wrap">
+            <input type="text" class="sphere-search" placeholder="Поиск по ключевым словам...">
+          </div>
+        </div>
+        <ul class="entry-list">
+          <li data-week="1" data-day="пятница" data-search="рацион ребёнка пять групп порции возраст одна еда инфографика">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Пятница</div>
+            <div class="entry-summary">Полноценный рацион ребёнка: пять групп продуктов, ориентиры порций по возрасту, принцип «одна еда для всех». Инфографика. Лекция, подкаст.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Смотрела ли лекцию; возраст ребёнка, как строит рацион</li>
+                <li>Пробует ли «одна еда для всех»; вопросы по порциям</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="пятница" data-search="пищевое поведение дети разделение ответственности контроль аппетит неофобия">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Пятница</div>
+            <div class="entry-summary">Особенности пищевого поведения детей: что важно понимать родителю. Аппетит нестабилен — норма. Разделение ответственности (взрослый — что/когда/где, ребёнок — есть ли/сколько). Сама себе шеф: способы приготовления (жарка без масла, запекание, отваривание, на пару). Катерина Фёдорова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как даётся разделение ответственности; тревога из-за аппетита ребёнка</li>
+                <li>Готовит ли по-разному; вопросы по способам приготовления</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="пятница" data-search="овощи тарелка ребёнок полюбить контакт горький вкус контакт 10 15">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Пятница</div>
+            <div class="entry-summary">Овощная тарелка: как помочь ребёнку полюбить овощи. Почему дети не любят овощи (вкус, опыт, текстура). Контакт = не только поедание (видеть, трогать, нюхать). 10–15 контактов с продуктом. Пример взрослых, форматы подачи. Катерина Фёдорова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Ест ли ребёнок овощи; пробует ли идею контактов (10–15)</li>
+                <li>Подаёт ли по-разному, ест ли сама овощи при ребёнке</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="пятница" data-search="сладкое дети сахар ВОЗ запреты саморегуляция структура">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Пятница</div>
+            <div class="entry-summary">Почему дети тянутся к сладкому: биология, эмоции, культура. Нормы ВОЗ по добавленному сахару по возрасту. Почему запреты не работают. Вместо запретов: структура питания, регулярность, сладкое как часть приёма пищи. Катерина Фёдорова.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Тревога из-за сладкого; запрещает ли, как реагирует</li>
+                <li>Пробует ли структуру (сладкое в приёме, не отдельно); регулярность</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="пятница" data-search="прикорм разговоры о еде без давления">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Пятница</div>
+            <div class="entry-summary">Прикорм и отношения с едой: подходы к введению еды, принципы без давления и нейтральный язык о продуктах.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какой подход к прикорму сейчас использует семья</li>
+                <li>Какие фразы о еде хочется заменить на более нейтральные</li>
+              </ul>
+            </div>
+          </li>
+          <li class="level-boundary" data-week="5" data-search="окончание завершение первого уровня граница уровней"><div class="entry-weekday">Завершение уровня 1</div><div class="entry-summary">Пятая неделя — последняя неделя первого уровня. Далее начинается вводная неделя второго уровня.</div></li><li data-week="6" data-day="пятница" data-search="микробиота ребенка разнообразие клетчатка">
+            <div class="entry-weekday">Уровень 2 · Неделя 1 · Пятница</div>
+            <div class="entry-summary">Микробиота кишечника ребенка: что реально влияет на нее в повседневной жизни и как поддерживать разнообразием рациона.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Сколько источников растительной еды удается предлагать за неделю</li>
+                <li>Есть ли вопросы про клетчатку, цельнозерновые и возрастные ограничения</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="7" data-day="пятница" data-search="рацион 1-3 года правило 5-5-3-2">
+            <div class="entry-weekday">Уровень 2 · Неделя 2 · Пятница</div>
+            <div class="entry-summary">Рацион ребенка 1–3 лет: правило 5-5-3-2, регулярность приемов пищи, мягкая работа с отказами от еды.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как получается держать структуру питания в течение дня</li>
+                <li>Как семья реагирует на отказы от еды и колебания аппетита</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="8" data-day="пятница" data-search="рацион 4-6 лет детский сад режим перекусы сладкое">
+            <div class="entry-weekday">Уровень 2 · Неделя 3 · Пятница</div>
+            <div class="entry-summary">Рацион ребенка 4–6 лет: баланс групп продуктов, роль сада/питания вне дома, режим и спокойное отношение к сладкому.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие сложности с питанием возникают именно в садиковые дни</li>
+                <li>Как выстроены перекусы и сладкое без лишнего напряжения</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="8" data-day="суббота" data-search="белок супермаркет подборка продукты мама">
+            <div class="entry-weekday">Уровень 2 · Неделя 3 · Суббота</div>
+            <div class="entry-summary">Подборка источников белка из супермаркета для повседневного рациона мамы (PDF курса). Не лекция по детям — взрослая тарелка и покупки.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие позиции из подборки уже покупает и как встраивает в меню</li>
+                <li>Нужны ли идеи сочетаний белка с овощами и крупами по неделе</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="9" data-day="пятница" data-search="рацион 6-10 лет школа перекусы энергия">
+            <div class="entry-weekday">Уровень 2 · Неделя 4 · Пятница</div>
+            <div class="entry-summary">Рацион ребенка 6–10 лет: школьный режим, перекусы как часть структуры, баланс энергии и отношение к сладкому.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Как организованы школьные перекусы и интервалы между едой</li>
+                <li>Какие белковые и углеводные сочетания ребенок ест охотнее</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="10" data-day="пятница" data-search="подростки питание автономия пропуски приемов пищи">
+            <div class="entry-weekday">Уровень 2 · Неделя 5 · Пятница</div>
+            <div class="entry-summary">Особенности питания подростков: автономия, пропуски приемов пищи, вечерний голод, роль родителей в поддерживающей среде.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Где в подростковом питании сейчас больше всего напряжения</li>
+                <li>Как передавать ответственность без давления и конфликтов</li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Привычки и организация -->
+      <section id="sphere-habits" class="content-block">
+        <h1>Привычки и организация</h1>
+        <div class="meta">Оценка ресурса, приложения, планирование, гаджеты</div>
+        <p class="sphere-intro">Блоки про образ жизни, организацию и привычки.</p>
+        <div class="sphere-toolbar">
+          <div>
+            <label>Недели:</label>
+            <div class="week-filters" data-weeks="1,2,3,4,5,7,9,10"><div class="week-group"><span class="week-group-title">Первый уровень</span><label><input type="checkbox" value="1"><span>1</span></label><label><input type="checkbox" value="2"><span>2</span></label><label><input type="checkbox" value="3"><span>3</span></label><label><input type="checkbox" value="4"><span>4</span></label><label><input type="checkbox" value="5"><span>5</span></label></div><div class="week-group level-two"><span class="week-group-title">Второй уровень</span><label><input type="checkbox" value="7"><span>2</span></label><label><input type="checkbox" value="9"><span>4</span></label><label><input type="checkbox" value="10"><span>5</span></label></div></div></div>
+          <div>
+            <label>Дни:</label>
+            <div class="day-filters">
+              <label><input type="checkbox" value="понедельник"> <span>Пн</span></label>
+              <label><input type="checkbox" value="вторник"> <span>Вт</span></label>
+              <label><input type="checkbox" value="среда"> <span>Ср</span></label>
+              <label><input type="checkbox" value="четверг"> <span>Чт</span></label>
+              <label><input type="checkbox" value="пятница"> <span>Пт</span></label>
+              <label><input type="checkbox" value="суббота"> <span>Сб</span></label>
+              <label><input type="checkbox" value="воскресенье"> <span>Вс</span></label>
+              <label><input type="checkbox" value="фокус"> <span>Фокус</span></label>
+            </div>
+          </div>
+          <div class="sphere-search-wrap">
+            <input type="text" class="sphere-search" placeholder="Поиск по ключевым словам...">
+          </div>
+        </div>
+        <ul class="entry-list">
+          <li data-week="1" data-day="понедельник" data-search="ресурс оценка куратор адаптация">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Понедельник</div>
+            <div class="entry-summary">Оценка своего ресурса (1–4). Поделиться с куратором для адаптации программы.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Оценила ли ресурс; поделилась ли с куратором для адаптации</li>
+                <li>Что хотела бы изменить в нагрузке/темпе под свой ритм</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="вторник" data-search="чекап docmed после родов мамы инфографика промокод">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Вторник</div>
+            <div class="entry-summary">Чекапы для мам: инфографика о чекапе после родов (Docmed). Промокод на приём.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Видела ли материал про чекап после родов; планирует ли запись; нужен ли промокод</li>
+                <li>Есть ли вопросы по объёму обследований или срокам</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="1" data-day="суббота" data-search="приложения организация семья тревога задачи делегировать">
+            <div class="entry-weekday">Уровень 1 · Неделя 1 · Суббота</div>
+            <div class="entry-summary">Подборка приложений для организации жизни семьи. Алгоритм при тревоге: выписать задачи → папки «Сделаю завтра», «Делегирую», «Не могу изменить».</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пробует ли приложения; актуален ли алгоритм при тревоге (задачи, делегирование)</li>
+                <li>Что из подборки оказалось полезным; что хотела бы обсудить</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="вторник" data-search="чекап вакцинация дети docdeti гид осмотры новорождённость младенчество подростки">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Вторник</div>
+            <div class="entry-summary">Гид по детским чекапам и вакцинации (новорождённость, младенчество, раннее детство, подростки). Гид Docdeti, промокод «ШКОЛА СЕКТА».</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Возраст ребёнка; смотрела ли гид по чекапам и вакцинации; вопросы</li>
+                <li>Планирует ли осмотры/вакцинацию; нужен ли промокод или подсказка</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="2" data-day="суббота" data-search="фильмы книги подборка вечер">
+            <div class="entry-weekday">Уровень 1 · Неделя 2 · Суббота</div>
+            <div class="entry-summary">Подборка фильмов и книг на вечер (про женщин, семьи, право быть несовершенной мамой, привязанность, границы). Инфографика.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пользовалась ли подборкой; нужна ли рекомендация по контенту для отдыха</li>
+                <li>Удаётся ли выделять время на себя; что мешает или помогает</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="3" data-day="суббота" data-search="игры дети 0 5 занятие тренировка подборка быт гаджеты">
+            <div class="entry-weekday">Уровень 1 · Неделя 3 · Суббота</div>
+            <div class="entry-summary">Подборка занятий для детей 0–5 лет (игры, игрушки — окно для тренировки). Подборка вещей, облегчающих быт с ребёнком.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пробует ли занятия с ребёнком как окно для своей тренировки; что из быта помогает</li>
+                <li>Какие идеи из подборки пригодились; вопросы по организации времени</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="4" data-day="суббота" data-search="переноска слинг эрго спина тазовое дно гайд">
+            <div class="entry-weekday">Уровень 1 · Неделя 4 · Суббота</div>
+            <div class="entry-summary">Гайд: переноски, эрго-рюкзаки, слинги — безопасно для спины и тазового дна. Мобильность с малышом.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Пользуется ли переносками; читала ли гайд; боли в спине/тазу при ношении</li>
+                <li>Нужны ли советы по выбору эрго/слинга под её ситуацию</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="5" data-day="суббота воскресенье" data-search="закупка продуктов промежуточные замеры">
+            <div class="entry-weekday">Уровень 1 · Неделя 5 · Сб, Вс</div>
+            <div class="entry-summary">Практика организации быта: гайд по закупке продуктов. Воскресенье — промежуточные замеры для фиксации динамики в середине курса.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Помогает ли гайд по закупкам упрощать планирование питания</li>
+                <li>Сделала ли промежуточные замеры и как воспринимает динамику</li>
+              </ul>
+            </div>
+          </li>
+          <li class="level-boundary" data-week="5" data-search="окончание завершение первого уровня граница уровней"><div class="entry-weekday">Завершение уровня 1</div><div class="entry-summary">Пятая неделя — последняя неделя первого уровня. Далее начинается вводная неделя второго уровня.</div></li><li data-week="7" data-day="суббота" data-search="гаджеты отдых уход за собой">
+            <div class="entry-weekday">Уровень 2 · Неделя 2 · Суббота</div>
+            <div class="entry-summary">Подборка гаджетов для отдыха и ухода: простые инструменты, чтобы быстрее переключаться на восстановление.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Что из подборки реально применимо в ее быту</li>
+                <li>Какие микроритуалы отдыха хочется закрепить</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="9" data-day="суббота" data-search="ии промпты быт родительство">
+            <div class="entry-weekday">Уровень 2 · Неделя 4 · Суббота</div>
+            <div class="entry-summary">Инструмент недели: готовые AI-промпты для бытовых задач, воспитательных ситуаций и планирования маминого дня.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Какие сценарии хочется автоматизировать или упростить с ИИ</li>
+                <li>Какие формулировки запросов дают лучший результат</li>
+              </ul>
+            </div>
+          </li>
+          <li data-week="10" data-day="воскресенье" data-search="финальные фото видео замеры результаты">
+            <div class="entry-weekday">Уровень 2 · Неделя 5 · Воскресенье</div>
+            <div class="entry-summary">Финальная фиксация результатов: итоговые фото/видео и замеры, чтобы сравнить старт и текущее состояние после курса.</div>
+            <div class="entry-discuss">
+              <span class="entry-discuss-label">Что обсудить с куратором по этой теме</span>
+              <ul class="entry-discuss-list">
+                <li>Сделаны ли итоговые фото, видео и замеры в сопоставимых условиях</li>
+                <li>Какие результаты и изменения она видит в первую очередь</li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function() {
+      // Переключение сфер
+      document.querySelectorAll('.nav-item').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          var blockId = this.getAttribute('data-block');
+          if (!blockId) return;
+          document.querySelectorAll('.nav-item').forEach(function(l) { l.classList.remove('active'); });
+          document.querySelectorAll('.content-block').forEach(function(b) { b.classList.remove('active'); });
+          this.classList.add('active');
+          var block = document.getElementById(blockId);
+          if (block) {
+            block.classList.add('active');
+            block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      function getWeeksForItem(li) {
+        var week = (li.getAttribute('data-week') || '').trim();
+        var also = (li.getAttribute('data-week-also') || '').trim();
+        var weeks = week ? week.split(/[\s,]+/) : [];
+        if (also) weeks = weeks.concat(also.split(/[\s,]+/));
+        return weeks.filter(Boolean);
+      }
+
+      function applyFilters(section) {
+        if (!section) return;
+        var toolbar = section.querySelector('.sphere-toolbar');
+        var list = section.querySelector('.entry-list');
+        if (!toolbar || !list) return;
+
+        var checkedWeeks = [];
+        toolbar.querySelectorAll('.week-filters input:checked').forEach(function(cb) {
+          checkedWeeks.push(cb.value);
+        });
+        var checkedDays = [];
+        var dayFilters = toolbar.querySelector('.day-filters');
+        if (dayFilters) {
+          dayFilters.querySelectorAll('input:checked').forEach(function(cb) {
+            checkedDays.push(cb.value);
+          });
+        }
+        var searchText = (toolbar.querySelector('.sphere-search').value || '').trim().toLowerCase();
+        var searchWords = searchText ? searchText.split(/\s+/) : [];
+
+        var visibleCount = 0;
+        list.querySelectorAll('li').forEach(function(li) {
+          var itemWeeks = getWeeksForItem(li);
+          var weekOk = checkedWeeks.length === 0 || itemWeeks.some(function(w) { return checkedWeeks.indexOf(w) !== -1; });
+          var itemDays = (li.getAttribute('data-day') || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+          var dayOk = checkedDays.length === 0 || itemDays.some(function(d) { return checkedDays.indexOf(d) !== -1; });
+          var searchable = (li.getAttribute('data-search') || '') + ' ' + (li.textContent || '');
+          searchable = searchable.toLowerCase();
+          var searchOk = searchWords.length === 0 || searchWords.every(function(word) { return searchable.indexOf(word) !== -1; });
+          if (weekOk && dayOk && searchOk) {
+            li.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            li.classList.add('hidden');
+          }
+        });
+
+        var empty = list.querySelector('.entry-list-empty');
+        if (visibleCount === 0 && !empty) {
+          empty = document.createElement('div');
+          empty.className = 'entry-list-empty';
+          empty.textContent = 'Ничего не найдено. Сбросьте фильтры по неделям/дням или измените поиск.';
+          list.appendChild(empty);
+        } else if (empty) {
+          empty.remove();
+        }
+      }
+
+      document.querySelectorAll('.content-block').forEach(function(section) {
+        var toolbar = section.querySelector('.sphere-toolbar');
+        if (!toolbar) return;
+        toolbar.querySelectorAll('.week-filters input').forEach(function(cb) {
+          cb.addEventListener('change', function() { applyFilters(section); });
+        });
+        var dayFilters = toolbar.querySelector('.day-filters');
+        if (dayFilters) {
+          dayFilters.querySelectorAll('input').forEach(function(cb) {
+            cb.addEventListener('change', function() { applyFilters(section); });
+          });
+        }
+        var searchInput = toolbar.querySelector('.sphere-search');
+        if (searchInput) {
+          searchInput.addEventListener('input', function() { applyFilters(section); });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
